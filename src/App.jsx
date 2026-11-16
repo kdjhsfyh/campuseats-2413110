@@ -13,6 +13,7 @@ import RegisterPage from "./pages/RegisterPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import SeedPage from "./pages/SeedPage.jsx";
 
 function App() {
   return (
@@ -21,6 +22,9 @@ function App() {
         <CartProvider>
           <Routes>
             <Route element={<Layout />}>
+              {import.meta.env.DEV && (
+                <Route path="seed" element={<SeedPage />} />
+              )}
               <Route index element={<HomePage />} />
               <Route path="vendor/:id" element={<VendorPage />} />
 

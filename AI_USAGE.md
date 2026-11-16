@@ -30,3 +30,17 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: help me understand and complete Lab 4, understand react router navigation, vendor menu search and order history
 - What I kept, changed or rejected, and why: i used the guidance to implement and connect the required features with my existing project. i also adjusted the css to improve the search bar and order history layout. i rejected suggestions for extra features that were not needed by the lab
 - One thing the AI got wrong and how I fixed it: some suggested styling and additional functionality were not necessary for my lab requirements. i checked the changes against my project and kept only the parts that were relevant
+
+## Week 5
+
+- Tool(s): chatgpt
+- What I asked for: help with firebase setup, authentication, auth context and protected routes
+- What I kept, changed or rejected, and why: i followed the guidance to connect firebase and add login, registration and protected pages. i adjusted the code to fit my project
+- One thing the AI got wrong and how I fixed it: the first firebase setup still showed an invalid api key. i checked my firebase settings and environment variables to fix it
+
+## Week 6
+
+- Tool(s): chatgpt
+- What I asked for: help with firestore setup, loading live vendor and menu data and searching menu items
+- What I kept, changed or rejected, and why: i followed the code in lab 6 and adjusted it to work with my existing pages, hooks and components
+- One thing the AI got wrong and how I fixed it: the first order attempt failed because my old cart data did not have the required vendor details. i cleared the old cart and added the menu item again

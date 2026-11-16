@@ -1,38 +1,34 @@
 import { useEffect, useState } from "react";
+import { subscribeToVendors } from "../services/vendors.js";
 
 export function useVendors() {
   const [vendors, setVendors] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    async function fetchVendors() {
-      setLoading(true);
-      setError("");
+    setLoading(true);
+    setError(null);
 
-      try {
-        const response = await fetch("/api/vendors.json");
-
-        if (!response.ok) {
-          throw new Error("Failed to load vendors.");
-        }
-
-        const data = await response.json();
+    const unsubscribe = subscribeToVendors(
+      (data) => {
         setVendors(data);
-      } catch (err) {
+        setLoading(false);
+      },
+      (err) => {
         setError(err.message);
-      }
+        setLoading(false);
+      },
+    );
 
-      setLoading(false);
-    }
-
-    fetchVendors();
+    return unsubscribe;
   }, [reloadKey]);
 
-  function reload() {
-    setReloadKey(reloadKey + 1);
-  }
-
-  return { vendors, loading, error, reload };
+  return {
+    vendors,
+    loading,
+    error,
+    reload: () => setReloadKey((key) => key + 1),
+  };
 }

@@ -3,7 +3,6 @@ import { useLocalStorage } from "../hooks/useLocalStorage.js";
 
 function CartProvider({ children }) {
   const [cart, setCart] = useLocalStorage("campuseats-cart", []);
-  const [orders, setOrders] = useLocalStorage("campuseats-orders", []);
 
   const count = cart.reduce((total, line) => total + line.qty, 0);
 
@@ -41,16 +40,7 @@ function CartProvider({ children }) {
     );
   }
 
-  function placeOrder(details) {
-    const newOrder = {
-      id: Date.now(),
-      ...details,
-      items: cart,
-      total: total,
-      date: new Date().toLocaleString(),
-    };
-
-    setOrders((previousOrders) => [...previousOrders, newOrder]);
+  function clearCart() {
     setCart([]);
   }
 
@@ -58,13 +48,12 @@ function CartProvider({ children }) {
     <CartContext.Provider
       value={{
         cart,
-        orders,
         count,
         total,
         addToCart,
         changeQty,
         removeFromCart,
-        placeOrder,
+        clearCart,
       }}
     >
       {children}

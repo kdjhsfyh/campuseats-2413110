@@ -1,39 +1,71 @@
-import { useCart } from "../hooks/useCart.js";
+import { useMyOrders } from "../hooks/useMyOrders.js";
+import OrderActions from "../components/OrderActions.jsx";
+
+const statuses = ["Received", "Preparing", "Ready", "Collected"];
 
 function OrdersPage() {
-  const { orders } = useCart();
+  const { orders, loading, error } = useMyOrders();
 
-  if (orders.length === 0) {
-    return <p>You have no orders yet.</p>;
-  }
+  if (loading) return <p>Loading your orders...</p>;
+  if (error)
+    return <p className="field-error">Failed to load orders: {error}</p>;
+  if (orders.length === 0) return <p>You have no orders yet.</p>;
 
   return (
-    <>
-      <h2 className="section-title">My Orders</h2>
+    <div className="orders-page">
+      <h2 className="section-title">my order</h2>
 
-      {orders.map((order) => (
-        <div className="card order-card" key={order.id}>
-          <h3>Order #{order.id}</h3>
+      {orders.map((order) => {
+        const currentStatus = statuses.indexOf(order.status);
+        const date = order.createdAt?.toDate ? order.createdAt.toDate() : null;
 
-          <p>Name: {order.name}</p>
-          <p>Mahallah: {order.mahallah}</p>
-          <p>Pickup time: {order.pickupTime}</p>
-          <p>Date: {order.date}</p>
+        return (
+          <div className="card order-card" key={order.id}>
+            <h3 className="order-vendor">
+              {order.vendorName} · pickup {order.pickupTime}
+            </h3>
 
-          <h4>Items</h4>
+            <p className="order-date">
+              order placed{" "}
+              {date
+                ? date.toLocaleDateString() +
+                  " · " +
+                  date.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })
+                : "processing..."}
+            </p>
 
-          <ul>
-            {order.items.map((line) => (
-              <li key={line.item.id}>
-                {line.item.name} x {line.qty}
-              </li>
-            ))}
-          </ul>
+            <h3 className="order-total">RM {order.total.toFixed(2)}</h3>
 
-          <p>Total: RM {order.total.toFixed(2)}</p>
-        </div>
-      ))}
-    </>
+            <div className="order-statuses">
+              {statuses.map((status, index) => (
+                <span
+                  key={status}
+                  className={`status-step ${
+                    currentStatus >= index ? "completed" : ""
+                  }`}
+                >
+                  {status}
+                </span>
+              ))}
+            </div>
+
+            <h4>Items</h4>
+            <ul>
+              {order.items.map((item) => (
+                <li key={item.itemId}>
+                  {item.name} x {item.qty}
+                </li>
+              ))}
+            </ul>
+
+            <OrderActions order={order} />
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
