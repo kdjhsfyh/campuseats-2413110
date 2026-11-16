@@ -3,11 +3,15 @@ import Menu from "../components/Menu.jsx";
 import SearchBar from "../components/SearchBar.jsx";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 import { useVendors } from "../hooks/useVendors.js";
+import { useAuth } from "../hooks/useAuth.js";
+import { useSearchHistory } from "../hooks/useSearchHistory.js";
 
 function VendorPage() {
   const { id } = useParams();
   const { vendors, loading, error, reload } = useVendors();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { user } = useAuth();
+  const { history, addSearch } = useSearchHistory(user?.uid);
 
   const searchTerm = searchParams.get("q") || "";
 
@@ -43,11 +47,26 @@ function VendorPage() {
     });
   }
 
+  function handleSearchSubmit() {
+    addSearch(searchTerm);
+  }
+
+  function handleSelectSearch(term) {
+    handleSearchChange(term);
+    addSearch(term);
+  }
+
   return (
     <>
       <h2 className="section-title">Menu: {vendor.name}</h2>
 
-      <SearchBar searchTerm={searchTerm} onSearchChange={handleSearchChange} />
+      <SearchBar
+        searchTerm={searchTerm}
+        onSearchChange={handleSearchChange}
+        onSearchSubmit={handleSearchSubmit}
+        recentSearches={history}
+        onSelectSearch={handleSelectSearch}
+      />
 
       <Menu items={filteredMenu} />
     </>

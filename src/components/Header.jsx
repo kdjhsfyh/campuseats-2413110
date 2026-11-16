@@ -1,8 +1,10 @@
 import { NavLink } from "react-router";
 import { useCart } from "../hooks/useCart.js";
+import { useAuth } from "../hooks/useAuth.js";
 
 function Header() {
   const { count } = useCart();
+  const { user, logout } = useAuth();
 
   return (
     <header className="header">
@@ -20,6 +22,28 @@ function Header() {
         <NavLink to="/orders" className="link">
           Orders
         </NavLink>
+
+        {user ? (
+          <>
+            <span className="user-name">
+              Hi, {user.displayName || user.email}
+            </span>
+
+            <button className="link" onClick={logout}>
+              Logout
+            </button>
+          </>
+        ) : (
+          <>
+            <NavLink to="/login" className="link">
+              Login
+            </NavLink>
+
+            <NavLink to="/register" className="link">
+              Register
+            </NavLink>
+          </>
+        )}
       </nav>
     </header>
   );
