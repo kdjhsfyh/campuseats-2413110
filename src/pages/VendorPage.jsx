@@ -37,16 +37,21 @@ function VendorPage() {
     return <h2>Vendor not found</h2>;
   }
 
+  // Attach vendor details to every menu item.
   const vendorMenu = menu.map((item) => ({
     ...item,
     vendorId: id,
     vendorName: vendor.name,
+    vendorOwnerUid: vendor.ownerUid ?? null,
   }));
 
+  // Attach vendor details to searched menu items too.
   const filteredMenu = searchTerm.trim()
     ? searchedItems.map((item) => ({
         ...item,
+        vendorId: id,
         vendorName: vendor.name,
+        vendorOwnerUid: vendor.ownerUid ?? null,
       }))
     : vendorMenu;
 
@@ -87,6 +92,7 @@ function VendorPage() {
 
       {searchLoading && <p>Searching menu...</p>}
       {searchError && <p className="field-error">{searchError}</p>}
+
       {!searchLoading && !searchError && <Menu items={filteredMenu} />}
     </>
   );

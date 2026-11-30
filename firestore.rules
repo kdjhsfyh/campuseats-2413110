@@ -1,0 +1,161 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // authentication helpers
+    
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
+    }
+
+    function isVendorOwner(vendorId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/vendors/$(vendorId))
+        && get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerUid == request.auth.uid;
+    }
+
+    function vendorIsApproved(vendorId) {
+      return exists(/databases/$(database)/documents/vendors/$(vendorId))
+        && get(/databases/$(database)/documents/vendors/$(vendorId)).data.approved == true;
+    }
+
+
+    // users
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.role == "student";
+
+      allow update: if isAdmin()
+        || (
+          isOwner(uid)
+          && request.resource.data.role == resource.data.role
+        );
+
+      allow delete: if isAdmin();
+
+      // Personal search history
+      match /searchHistory/{searchId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+
+    // vendors
+
+    match /vendors/{vendorId} {
+      allow read: if resource.data.approved == true
+        || isVendorOwner(vendorId)
+        || isAdmin();
+
+      // Admin can seed demo vendors.
+      // Students can submit vendor applications.
+      allow create: if isAdmin()
+        || (
+          signedIn()
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.approved == false
+          && request.resource.data.isOpen == false
+        );
+
+      // Vendor owners can manage their shop.
+      // Only admins can change approval or ownership.
+      allow update: if isAdmin()
+        || (
+          isVendorOwner(vendorId)
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.approved == resource.data.approved
+        );
+
+      allow delete: if isAdmin();
+
+
+      // menu items
+
+      match /menu/{itemId} {
+        allow read: if vendorIsApproved(vendorId)
+          || isVendorOwner(vendorId)
+          || isAdmin();
+
+        allow create, update, delete: if isVendorOwner(vendorId)
+          || isAdmin();
+      }
+    }
+
+
+    // orders
+
+    match /orders/{orderId} {
+      // students see their own orders
+      // vendors see orders assigned to their uid
+      // admins can access all orders
+
+      allow read: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.studentUid == request.auth.uid
+        )
+        || (
+          signedIn()
+          && resource.data.vendorOwnerUid == request.auth.uid
+        );
+
+      // students can create orders for approved vendors
+
+      allow create: if signedIn()
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.status == "Received"
+        && vendorIsApproved(request.resource.data.vendorId)
+        && request.resource.data.vendorOwnerUid
+          == get(/databases/$(database)/documents/vendors/$(request.resource.data.vendorId)).data.ownerUid;
+
+      // vendors can change only the order status
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.vendorOwnerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(["status"])
+        )
+        // students can change only the pickup time
+        // while the order is still received
+        || (
+          signedIn()
+          && resource.data.studentUid == request.auth.uid
+          && resource.data.status == "Received"
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(["pickupTime"])
+        );
+
+      // students can cancel their own received orders
+
+      allow delete: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.studentUid == request.auth.uid
+          && resource.data.status == "Received"
+        );
+    }
+
+
+    // deny everything else
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

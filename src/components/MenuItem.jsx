@@ -14,6 +14,14 @@ function MenuItem({ item, onAdd }) {
 
   return (
     <div className="card">
+      {item.photoUrl ? (
+        <img className="photo" src={item.photoUrl} alt={item.name} />
+      ) : (
+        <div className="photo-placeholder">
+          {item.name?.charAt(0).toUpperCase() || "?"}
+        </div>
+      )}
+
       <span className="tag">{item.category}</span>
 
       <h3>{item.name}</h3>

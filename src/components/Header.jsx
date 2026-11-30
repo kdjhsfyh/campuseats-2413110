@@ -4,7 +4,7 @@ import { useAuth } from "../hooks/useAuth.js";
 
 function Header() {
   const { count } = useCart();
-  const { user, logout } = useAuth();
+  const { user, role, logout } = useAuth();
 
   return (
     <header className="header">
@@ -23,10 +23,29 @@ function Header() {
           Orders
         </NavLink>
 
+        {user && role === "vendor" && (
+          <NavLink to="/dashboard" className="link">
+            Dashboard
+          </NavLink>
+        )}
+
+        {user && role === "admin" && (
+          <NavLink to="/admin" className="link">
+            Admin
+          </NavLink>
+        )}
+
+        {user && role === "student" && (
+          <NavLink to="/become-vendor" className="link">
+            Sell food
+          </NavLink>
+        )}
+
         {user ? (
           <>
             <span className="user-name">
               Hi, {user.displayName || user.email}
+              {role && ` (${role})`}
             </span>
 
             <button className="link" onClick={logout}>

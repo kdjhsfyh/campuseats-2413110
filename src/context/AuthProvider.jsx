@@ -11,18 +11,57 @@ import {
 
 import { auth } from "../firebase.js";
 import { AuthContext } from "./auth-context.js";
+import { ensureUserProfile, subscribeToProfile } from "../services/users.js";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    let stopProfile = () => {};
+
+    const stopAuth = onAuthStateChanged(auth, async (currentUser) => {
+      stopProfile();
+      stopProfile = () => {};
+
       setUser(currentUser);
-      setLoading(false);
+      setProfile(null);
+
+      if (!currentUser) {
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        await ensureUserProfile(currentUser);
+
+        // Ignore stale authentication callbacks.
+        if (auth.currentUser?.uid !== currentUser.uid) return;
+
+        stopProfile = subscribeToProfile(
+          currentUser.uid,
+          (p) => {
+            setProfile(p);
+            setLoading(false);
+          },
+          (err) => {
+            console.error(err);
+            setLoading(false);
+          },
+        );
+      } catch (err) {
+        console.error("Profile setup failed:", err);
+        setLoading(false);
+      }
     });
 
-    return unsubscribe;
+    return () => {
+      stopAuth();
+      stopProfile();
+    };
   }, []);
 
   async function register(name, email, password) {
@@ -35,6 +74,8 @@ export function AuthProvider({ children }) {
     await updateProfile(credential.user, {
       displayName: name,
     });
+
+    await ensureUserProfile(credential.user, name);
 
     setUser(credential.user);
     return credential;
@@ -53,8 +94,12 @@ export function AuthProvider({ children }) {
     return signOut(auth);
   }
 
+  const role = profile?.role ?? null;
+
   const value = {
     user,
+    profile,
+    role,
     loading,
     register,
     login,

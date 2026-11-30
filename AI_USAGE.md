@@ -44,3 +44,10 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: help with firestore setup, loading live vendor and menu data and searching menu items
 - What I kept, changed or rejected, and why: i followed the code in lab 6 and adjusted it to work with my existing pages, hooks and components
 - One thing the AI got wrong and how I fixed it: the first order attempt failed because my old cart data did not have the required vendor details. i cleared the old cart and added the menu item again
+
+## Week 7
+
+- Tool(s): chatgpt
+- What I asked for: help with implementing optional menu photos using image urls, displaying photos with a fallback placeholder, and allowing vendors to add, update and remove photos for existing menu items
+- What I kept, changed or rejected, and why: i followed the suggested implementation and adapted it to my existing menumanager.jsx, menuitem.jsx and vendors.js files. i also added a photo placeholder and photo management controls for existing menu items as an additional enhancement beyond the lab 7 requirement
+- One thing the AI got wrong and how I fixed it: the initial suggestion treated editing photos for existing menu items as part of the lab requirement, although lab 7 only required optional photo urls when adding menu items. i decided to implement the extra feature myself as an enhancement

@@ -12,6 +12,10 @@ import {
 
 import { db } from "../firebase.js";
 
+// Available order statuses for vendors.
+export const ORDER_STATUSES = ["Received", "Preparing", "Ready", "Collected"];
+
+// Create one order per vendor from the student's cart.
 export async function placeOrders(user, cart, details) {
   const byVendor = new Map();
 
@@ -34,13 +38,17 @@ export async function placeOrders(user, cart, details) {
       pickupTime: details.pickupTime,
       vendorId,
       vendorName: lines[0].item.vendorName,
+      vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
+
       items: lines.map(({ item, qty }) => ({
         itemId: item.id,
         name: item.name,
         price: item.price,
         qty,
       })),
+
       total: lines.reduce((sum, { item, qty }) => sum + item.price * qty, 0),
+
       status: "Received",
       createdAt: serverTimestamp(),
     });
@@ -49,6 +57,7 @@ export async function placeOrders(user, cart, details) {
   await batch.commit();
 }
 
+// Subscribe to a student's own orders.
 export function subscribeToMyOrders(uid, onData, onError) {
   const ordersQuery = query(
     collection(db, "orders"),
@@ -74,12 +83,51 @@ export function subscribeToMyOrders(uid, onData, onError) {
   );
 }
 
+// Subscribe to orders belonging to a vendor.
+export function subscribeToVendorOrders(uid, onData, onError) {
+  const ordersQuery = query(
+    collection(db, "orders"),
+    where("vendorOwnerUid", "==", uid),
+  );
+
+  return onSnapshot(
+    ordersQuery,
+    (snapshot) => {
+      const orders = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+      }));
+
+      orders.sort(
+        (a, b) =>
+          (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0),
+      );
+
+      onData(orders);
+    },
+    onError,
+  );
+}
+
+// Update an order's status.
+export function updateOrderStatus(orderId, status) {
+  if (!ORDER_STATUSES.includes(status)) {
+    throw new Error("Invalid order status.");
+  }
+
+  return updateDoc(doc(db, "orders", orderId), {
+    status,
+  });
+}
+
+// Allow students to change their pickup time.
 export function changePickupTime(orderId, pickupTime) {
   return updateDoc(doc(db, "orders", orderId), {
     pickupTime,
   });
 }
 
+// Allow students to cancel their orders.
 export function cancelOrder(orderId) {
   return deleteDoc(doc(db, "orders", orderId));
 }
