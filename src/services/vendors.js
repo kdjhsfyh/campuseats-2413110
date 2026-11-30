@@ -159,6 +159,20 @@ export const setItemAvailable = (vendorId, itemId, available) =>
     available,
   });
 
+// Vendor updates a menu item's search keywords.
+export const updateMenuItemKeywords = (vendorId, item, keywords) =>
+  updateDoc(doc(db, "vendors", vendorId, "menu", item.id), {
+    keywords: [
+      ...new Set([
+        ...buildKeywords(item),
+        ...keywords
+          .split(",")
+          .map((word) => word.trim().toLowerCase())
+          .filter(Boolean),
+      ]),
+    ],
+  });
+
 // Vendor updates an existing menu item's photo.
 export const updateMenuItemPhoto = (vendorId, itemId, photoUrl) =>
   updateDoc(doc(db, "vendors", vendorId, "menu", itemId), {

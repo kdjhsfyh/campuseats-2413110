@@ -5,6 +5,7 @@ import {
   addMenuItem,
   setItemAvailable,
   updateMenuItemPhoto,
+  updateMenuItemKeywords,
   deleteMenuItem,
 } from "../services/vendors.js";
 import { Loading } from "./Status.jsx";
@@ -26,6 +27,7 @@ function MenuManager({ vendorId }) {
 
   const [message, setMessage] = useState("");
   const [photoInputs, setPhotoInputs] = useState({});
+  const [keywordInputs, setKeywordInputs] = useState({});
 
   function handleChange(e) {
     setValues((prev) => ({
@@ -98,6 +100,21 @@ function MenuManager({ vendorId }) {
       );
     } catch (err) {
       setMessage(`Could not update photo: ${err.message}`);
+    }
+  }
+
+  async function handleSaveKeywords(item, keywords) {
+    setMessage("");
+
+    try {
+      await updateMenuItemKeywords(vendorId, item, keywords);
+      setKeywordInputs((prev) => ({
+        ...prev,
+        [item.id]: keywords,
+      }));
+      setMessage(`${item.name} keywords updated successfully.`);
+    } catch (err) {
+      setMessage(`Could not update keywords: ${err.message}`);
     }
   }
 
@@ -191,44 +208,76 @@ function MenuManager({ vendorId }) {
               <p>Category: {item.category}</p>
               <p>Price: RM {Number(item.price).toFixed(2)}</p>
 
-              <label htmlFor={`photo-${item.id}`}>Photo link</label>
-              <input
-                id={`photo-${item.id}`}
-                type="url"
-                value={photoInputs[item.id] ?? item.photoUrl ?? ""}
-                onChange={(e) =>
-                  setPhotoInputs((prev) => ({
-                    ...prev,
-                    [item.id]: e.target.value,
-                  }))
-                }
-                placeholder="Paste an image URL"
-              />
+              <details className="menu-extra-controls">
+                <summary>Manage photo & keywords</summary>
 
-              <div className="vendor-menu-actions">
+                <label htmlFor={`photo-${item.id}`}>Photo link</label>
+                <input
+                  id={`photo-${item.id}`}
+                  type="url"
+                  value={photoInputs[item.id] ?? item.photoUrl ?? ""}
+                  onChange={(e) =>
+                    setPhotoInputs((prev) => ({
+                      ...prev,
+                      [item.id]: e.target.value,
+                    }))
+                  }
+                  placeholder="Paste an image URL"
+                />
+
+                <div className="vendor-menu-actions">
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() =>
+                      handleSavePhoto(
+                        item,
+                        photoInputs[item.id] ?? item.photoUrl ?? "",
+                      )
+                    }
+                  >
+                    Save photo
+                  </button>
+
+                  {(photoInputs[item.id] ?? item.photoUrl) && (
+                    <button
+                      type="button"
+                      className="btn btn-delete"
+                      onClick={() => handleSavePhoto(item, "")}
+                    >
+                      Remove photo
+                    </button>
+                  )}
+                </div>
+                <label htmlFor={`keywords-${item.id}`}>Search keywords</label>
+                <input
+                  id={`keywords-${item.id}`}
+                  type="text"
+                  value={
+                    keywordInputs[item.id] ?? item.keywords?.join(", ") ?? ""
+                  }
+                  onChange={(e) =>
+                    setKeywordInputs((prev) => ({
+                      ...prev,
+                      [item.id]: e.target.value,
+                    }))
+                  }
+                  placeholder="e.g. chicken, spicy, lunch"
+                />
+
                 <button
                   type="button"
                   className="btn"
                   onClick={() =>
-                    handleSavePhoto(
+                    handleSaveKeywords(
                       item,
-                      photoInputs[item.id] ?? item.photoUrl ?? "",
+                      keywordInputs[item.id] ?? item.keywords?.join(", ") ?? "",
                     )
                   }
                 >
-                  Save photo
+                  Save keywords
                 </button>
-
-                {(photoInputs[item.id] ?? item.photoUrl) && (
-                  <button
-                    type="button"
-                    className="btn btn-delete"
-                    onClick={() => handleSavePhoto(item, "")}
-                  >
-                    Remove photo
-                  </button>
-                )}
-              </div>
+              </details>
 
               <p>
                 Availability:{" "}

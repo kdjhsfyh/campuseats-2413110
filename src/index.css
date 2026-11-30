@@ -904,3 +904,56 @@ a.card:focus-visible {
     width: 100%;
   }
 }
+
+.menu-extra-controls {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0;
+  border-top: 1px solid #e5e5e5;
+}
+
+.menu-extra-controls summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #6b4c8a;
+  padding: 0.3rem 0;
+  margin-bottom: 0.5rem;
+}
+
+.menu-extra-controls[open] summary {
+  margin-bottom: 0.75rem;
+}
+
+.vendor-menu-card {
+  padding: 1rem;
+  gap: 0.4rem;
+}
+
+.vendor-menu-card h3 {
+  margin: 0 0 0.25rem;
+}
+
+.vendor-menu-card p {
+  margin: 0.25rem 0;
+}
+
+.vendor-menu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.menu-extra-controls {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.menu-extra-controls[open] {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.menu-extra-controls summary {
+  margin-bottom: 0.25rem;
+}
