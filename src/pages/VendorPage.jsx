@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useParams, useSearchParams } from "react-router";
 import Menu from "../components/Menu.jsx";
 import SearchBar from "../components/SearchBar.jsx";
@@ -5,7 +6,7 @@ import { Loading, ErrorMessage } from "../components/Status.jsx";
 import { useVendorDetails } from "../hooks/useVendorDetails.js";
 import { useAuth } from "../hooks/useAuth.js";
 import { useSearchHistory } from "../hooks/useSearchHistory.js";
-import { useMenuSearch } from "../hooks/useMenuSearch.js";
+import { searchMenuItems } from "../features.js";
 
 function VendorPage() {
   const { id } = useParams();
@@ -17,11 +18,18 @@ function VendorPage() {
 
   const searchTerm = searchParams.get("q") || "";
 
-  const {
-    items: searchedItems,
-    loading: searchLoading,
-    error: searchError,
-  } = useMenuSearch(id, searchTerm);
+  const filteredMenu = useMemo(() => {
+    if (!vendor) return [];
+
+    const vendorMenu = menu.map((item) => ({
+      ...item,
+      vendorId: id,
+      vendorName: vendor.name,
+      vendorOwnerUid: vendor.ownerUid ?? null,
+    }));
+
+    return searchMenuItems(vendorMenu, searchTerm);
+  }, [menu, vendor, id, searchTerm]);
 
   if (loading) {
     return <Loading />;
@@ -36,24 +44,6 @@ function VendorPage() {
   if (!vendor) {
     return <h2>Vendor not found</h2>;
   }
-
-  // Attach vendor details to every menu item.
-  const vendorMenu = menu.map((item) => ({
-    ...item,
-    vendorId: id,
-    vendorName: vendor.name,
-    vendorOwnerUid: vendor.ownerUid ?? null,
-  }));
-
-  // Attach vendor details to searched menu items too.
-  const filteredMenu = searchTerm.trim()
-    ? searchedItems.map((item) => ({
-        ...item,
-        vendorId: id,
-        vendorName: vendor.name,
-        vendorOwnerUid: vendor.ownerUid ?? null,
-      }))
-    : vendorMenu;
 
   function handleSearchChange(value) {
     setSearchParams((currentParams) => {
@@ -90,10 +80,7 @@ function VendorPage() {
         onSelectSearch={handleSelectSearch}
       />
 
-      {searchLoading && <p>Searching menu...</p>}
-      {searchError && <p className="field-error">{searchError}</p>}
-
-      {!searchLoading && !searchError && <Menu items={filteredMenu} />}
+      <Menu items={filteredMenu} />
     </>
   );
 }
