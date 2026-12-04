@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router";
 
 import { AuthProvider } from "./context/AuthProvider.jsx";
@@ -11,14 +12,15 @@ import OrdersPage from "./pages/OrdersPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
-import SeedPage from "./pages/SeedPage.jsx";
 import BecomeVendorPage from "./pages/BecomeVendorPage.jsx";
-import AdminPage from "./pages/AdminPage.jsx";
 
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import RoleRoute from "./components/RoleRoute.jsx";
+import { Loading } from "./components/Status.jsx";
 
-import DashboardPage from "./pages/DashboardPage.jsx";
+const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
+const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
+const SeedPage = lazy(() => import("./pages/SeedPage.jsx"));
 
 function App() {
   return (
@@ -27,8 +29,16 @@ function App() {
         <CartProvider>
           <Routes>
             <Route element={<RoleRoute roles={["vendor"]} />}>
-              <Route path="dashboard" element={<DashboardPage />} />
+              <Route
+                path="dashboard"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <DashboardPage />
+                  </Suspense>
+                }
+              />
             </Route>
+
             <Route element={<Layout />}>
               <Route index element={<HomePage />} />
               <Route path="vendor/:id" element={<VendorPage />} />
@@ -70,11 +80,8 @@ function App() {
                   <Route path="seed" element={<SeedPage />} />
                 )}
               </Route>
-
-              {/* Vendor-only page will be added next */}
             </Route>
 
-            {/* Fallback */}
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </CartProvider>

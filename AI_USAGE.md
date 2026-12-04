@@ -51,3 +51,10 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: help with implementing optional menu photos using image urls, displaying photos with a fallback placeholder, and allowing vendors to add, update and remove photos for existing menu items
 - What I kept, changed or rejected, and why: i followed the suggested implementation and adapted it to my existing menumanager.jsx, menuitem.jsx and vendors.js files. i also added a photo placeholder and photo management controls for existing menu items as an additional enhancement beyond the lab 7 requirement
 - One thing the AI got wrong and how I fixed it: the initial suggestion treated editing photos for existing menu items as part of the lab requirement, although lab 7 only required optional photo urls when adding menu items. i decided to implement the extra feature myself as an enhancement
+
+## Week 8
+
+- Tool(s): chatgpt
+- What I asked for: help with performance optimisation using memo, usecallback and usememo, setting up vitest and react testing library, writing tests, deploying campuseats to firebase hosting and fixing issues after deployment
+- What I kept, changed or rejected, and why: i followed the guidance to implement tests for checkout validation, menu items and protected routes, and deploy my application to firebase hosting. i also added a closed shop restriction to prevent customers from adding menu items when a vendor's shop is closed
+- One thing the AI got wrong and how I fixed it: the first suggested firestore vendor ownership check did not fix the permission error on my vendor dashboard. i checked the rule again and changed it to compare the vendor document's ownerUid directly with request.auth.uid. after deploying the updated rules, the dashboard worked correctly

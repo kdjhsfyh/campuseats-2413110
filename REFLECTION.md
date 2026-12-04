@@ -85,3 +85,23 @@ in my firestore rules, each collection has different permissions depending on th
 ## 3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
 
 hiding the vendor buttons in react is not enough because it only hides the buttons from the user's screen. students might still try to change the menu price by using the browser console or sending a request directly to firebase. this means that hiding the buttons does not really protect the database. firestore security rules are needed to check whether the logged-in user has permission to make changes. in my project, only the shop owner and admin are allowed to update menu items. i tested this using my student account by trying to update a menu item's price. firebase rejected the request and returned `permission-denied`. this shows that firestore security rules protect the data even when someone tries to bypass the website interface.
+
+# Week 8 Reflection
+
+## 1. List your tests (at least 3). For each: what it checks, and what bug it would catch.
+
+- the validateCheckout test checks whether the checkout form accepts valid details and detects missing fields such as name, Mahallah and pickup time. it would catch bugs where an incomplete order is allowed to proceed
+
+- the MenuItem test checks whether the menu item name and price are displayed correctly and whether clicking the Add to Cart button calls the correct function. it would catch bugs where the item cannot be added or the wrong item is added to the cart
+
+- the ProtectedRoute test checks whether users who are not logged in are redirected to the login page and whether logged-in users can access protected pages. it would catch bugs where unauthenticated users can access pages that require login
+
+i also added a test to check that the Add to Cart button is disabled when the vendor's shop is closed. this prevents customers from adding items from a closed shop through the interface
+
+## 2. Your deployment: the steps you ran, your live URL, and one problem you hit (e.g. 404 on refresh) with its fix.
+
+first, i configured firebase hosting by setting the public directory to dist and adding a rewrite rule in firebase.json so that the react application can handle different routes. i then added the deploy script in package.json and ran npm run deploy which builds the project and deploys the website and firestore rules to firebase. my live URL is https://campuseats-2413110.web.app. one problem i encountered after deployment was the vendor dashboard showing a "Missing or insufficient permissions" error. i fixed it by updating the vendor read rule in firestore.rules to check whether the signed-in user's UID matches the vendor document's ownerUid. after deploying the updated firestore rules, the vendor dashboard worked correctly again
+
+## 3. One decision from Weeks 5–8 you would make differently now, and why.
+
+one decision i would make differently is testing the firestore security rules more carefully before deploying the application. during development, i focused more on making sure the features worked correctly through the website. however, i realised that the rules also need to support the actual queries used by the application especially for the vendor dashboard. i only discovered the permission issue after deploying the application. if i could do it again, i would test both allowed and denied access using the rules playground earlier. this would help me identify permission problems before deployment and reduce the need to fix them afterwards
