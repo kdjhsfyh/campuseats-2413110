@@ -98,14 +98,14 @@
     ]
   },
   {
-    "id": "2419572-cafehafsa",
-    "name": "Mahallah Hafsa Cafe",
+    "id": "2419572-cravecorner",
+    "name": "Crave Corner",
     "location": "Mahallah Hafsa",
     "openHours": "8:30 am - 9:00 pm",
     "isOpen": true,
     "menu": [
       {
-        "id": "2419572-cafehafsa-1",
+        "id": "2419572-cravecorner-1",
         "name": "Strawberry Soda",
         "description": "Refreshing strawberry-flavored soda.",
         "price": 3.0,
@@ -113,7 +113,7 @@
         "available": true
       },
       {
-        "id": "2419572-cafehafsa-2",
+        "id": "2419572-cravecorner-2",
         "name": "Nasi Lemak Burger",
         "description": "A delicious twist on the classic Nasi Lemak, served in a burger format.",
         "price": 6.5,

@@ -80,7 +80,7 @@ function VendorPage() {
         onSelectSearch={handleSelectSearch}
       />
 
-      <Menu items={filteredMenu} />
+      <Menu items={filteredMenu} isOpen={vendor.isOpen === true} />
     </>
   );
 }

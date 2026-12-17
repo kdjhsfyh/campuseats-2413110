@@ -1,5 +1,6 @@
 import {
   collection,
+  getDoc,
   doc,
   onSnapshot,
   query,
@@ -25,7 +26,22 @@ export async function placeOrders(user, cart, details) {
 
     byVendor.set(vendorId, [...lines, line]);
   }
+  for (const vendorId of byVendor.keys()) {
+    const vendorRef = doc(db, "vendors", vendorId);
+    const vendorSnapshot = await getDoc(vendorRef);
 
+    if (!vendorSnapshot.exists()) {
+      throw new Error("A shop in your cart could not be found.");
+    }
+
+    const vendor = vendorSnapshot.data();
+
+    if (!vendor.approved || vendor.isOpen !== true) {
+      throw new Error(
+        `${vendor.name} is currently closed or unavailable. Please remove its items from your cart.`,
+      );
+    }
+  }
   const batch = writeBatch(db);
 
   for (const [vendorId, lines] of byVendor) {

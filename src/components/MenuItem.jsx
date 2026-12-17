@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 
-function MenuItem({ item, onAdd }) {
+function MenuItem({ item, onAdd, isOpen = true }) {
   const [isAdded, setIsAdded] = useState(false);
 
   const handleAdd = () => {
+    if (!isOpen || !item.available) return;
     onAdd(item);
     setIsAdded(true);
 
@@ -33,12 +34,18 @@ function MenuItem({ item, onAdd }) {
         type="button"
         className={`btn ${isAdded ? "btn-added" : ""}`}
         onClick={handleAdd}
-        disabled={!item.available}
+        disabled={!isOpen || !item.available}
       >
-        {!item.available ? "Unavailable" : isAdded ? "Added !" : "Add to cart"}
+        {!isOpen
+          ? "Shop closed"
+          : !item.available
+            ? "Unavailable"
+            : isAdded
+              ? "Added !"
+              : "Add to cart"}
       </button>
     </div>
   );
 }
 
-export default MenuItem;
+export default memo(MenuItem);

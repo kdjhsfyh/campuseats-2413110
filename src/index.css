@@ -957,3 +957,260 @@ a.card:focus-visible {
 .menu-extra-controls summary {
   margin-bottom: 0.25rem;
 }
+/* =========================================
+   Vendor Dashboard Layout
+   ========================================= */
+
+/* Menu section: menu list on the left, add form on the right */
+.vendor-menu-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  grid-template-areas:
+    "title title"
+    "list-title form"
+    "menu-list form";
+  align-items: start;
+  column-gap: 24px;
+  row-gap: 20px;
+}
+
+/* Manage menu heading */
+.vendor-menu-section > h2 {
+  grid-area: title;
+}
+
+/* Add menu form on the right */
+.vendor-menu-section > .vendor-add-form {
+  grid-area: form;
+  margin: 0;
+  align-self: start;
+}
+
+/* Existing menu heading on the left */
+.vendor-menu-heading {
+  grid-area: list-title;
+  margin: 0;
+}
+
+/* Existing menu items on the left, one card per row */
+.vendor-menu-grid {
+  grid-area: menu-list;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+
+/* Keep menu cards readable */
+.vendor-menu-card {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Keep orders full width */
+.vendor-dashboard__orders {
+  width: 100%;
+}
+
+/* Tablet and mobile layout */
+@media (max-width: 768px) {
+  .vendor-menu-section {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "title"
+      "form"
+      "list-title"
+      "menu-list";
+    gap: 20px;
+  }
+
+  .vendor-menu-section > .vendor-add-form {
+    width: 100%;
+  }
+
+  .vendor-menu-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* =========================================
+   Vendor Orders Header and Shop Toggle
+   ========================================= */
+
+.vendor-dashboard__orders {
+  width: 100%;
+  padding: 28px 32px;
+  margin-top: 0;
+}
+
+.vendor-orders__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.vendor-orders__header h2 {
+  margin: 0;
+}
+
+.vendor-orders__toggle {
+  width: auto;
+  min-width: 120px;
+  padding: 10px 18px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .vendor-dashboard__orders {
+    padding: 22px;
+  }
+
+  .vendor-orders__header {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .vendor-dashboard__orders {
+    padding: 18px;
+  }
+
+  .vendor-orders__toggle {
+    width: auto;
+  }
+}
+/* =========================================
+   Vendor Orders - Horizontal Layout
+   ========================================= */
+
+.vendor-orders-area {
+  width: 100%;
+}
+
+/* Heading and toggle outside the orders card */
+.vendor-orders-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.vendor-orders-toolbar h2 {
+  margin: 0;
+}
+
+/* Shop toggle */
+.vendor-orders-toggle {
+  width: auto;
+  min-width: 120px;
+  padding: 10px 18px;
+  flex-shrink: 0;
+}
+
+/* Muted button when the shop is currently open */
+.vendor-orders-toggle--closed {
+  background: #e5e7eb;
+  color: #4b5563;
+}
+
+.vendor-orders-toggle--closed:hover {
+  background: #d1d5db;
+}
+
+/* Wide orders container */
+.vendor-orders-card {
+  width: 100%;
+  padding: 24px;
+}
+
+/* One order per full-width row */
+.vendor-orders-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+
+/* Horizontal order card */
+.vendor-order-item {
+  display: grid;
+  grid-template-columns: 1.1fr 1.2fr 0.8fr;
+  align-items: start;
+  gap: 24px;
+  width: 100%;
+  padding: 24px;
+  border: 1px solid #e5e7eb;
+  box-shadow: none;
+}
+
+.vendor-order-item h3,
+.vendor-order-item h4 {
+  margin: 0 0 12px;
+}
+
+.vendor-order-item p {
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.vendor-order-items ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+.vendor-order-status {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vendor-order-status label {
+  font-weight: 600;
+}
+
+.vendor-order-status select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #c5cbd3;
+  border-radius: 8px;
+  font: inherit;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .vendor-order-item {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .vendor-order-status {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .vendor-orders-toolbar {
+    align-items: flex-start;
+  }
+
+  .vendor-orders-toggle {
+    min-width: auto;
+  }
+
+  .vendor-orders-card {
+    padding: 16px;
+  }
+
+  .vendor-order-item {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .vendor-order-status {
+    grid-column: auto;
+  }
+}

@@ -67,7 +67,6 @@ function MenuManager({ vendorId }) {
         category: "",
         price: "",
         photoUrl: "",
-        price: "",
       });
 
       setMessage("Menu item added successfully.");
@@ -89,10 +88,12 @@ function MenuManager({ vendorId }) {
 
     try {
       await updateMenuItemPhoto(vendorId, item.id, photoUrl);
+
       setPhotoInputs((prev) => ({
         ...prev,
         [item.id]: photoUrl,
       }));
+
       setMessage(
         photoUrl.trim()
           ? `${item.name} photo updated.`
@@ -108,10 +109,12 @@ function MenuManager({ vendorId }) {
 
     try {
       await updateMenuItemKeywords(vendorId, item, keywords);
+
       setKeywordInputs((prev) => ({
         ...prev,
         [item.id]: keywords,
       }));
+
       setMessage(`${item.name} keywords updated successfully.`);
     } catch (err) {
       setMessage(`Could not update keywords: ${err.message}`);
@@ -133,178 +136,186 @@ function MenuManager({ vendorId }) {
 
   return (
     <section className="vendor-menu-section">
-      <h2>Manage menu</h2>
+      <div className="vendor-existing-menu">
+        <h2>Existing menu items</h2>
 
-      {error && <p className="field-error">{error}</p>}
-      {message && <p className="vendor-message">{message}</p>}
+        {error && <p className="field-error">{error}</p>}
+        {message && <p className="vendor-message">{message}</p>}
 
-      <form className="card form vendor-add-form" onSubmit={handleAdd}>
-        <h3>Add a menu item</h3>
+        {items.length === 0 ? (
+          <p className="muted">No menu items yet.</p>
+        ) : (
+          <div className="vendor-menu-grid">
+            {items.map((item) => (
+              <article className="card vendor-menu-card" key={item.id}>
+                <h3>{item.name}</h3>
+                <p>{item.description}</p>
+                <p>Category: {item.category}</p>
+                <p>Price: RM {Number(item.price).toFixed(2)}</p>
 
-        <label htmlFor="item-name">Item name</label>
-        <input
-          id="item-name"
-          name="name"
-          value={values.name}
-          onChange={handleChange}
-          placeholder="e.g. Chicken Rice"
-        />
+                <details className="menu-extra-controls">
+                  <summary>Manage photo & keywords</summary>
 
-        <label htmlFor="item-description">Description</label>
-        <input
-          id="item-description"
-          name="description"
-          value={values.description}
-          onChange={handleChange}
-          placeholder="Describe your item"
-        />
+                  <label htmlFor={`photo-${item.id}`}>Photo link</label>
+                  <input
+                    id={`photo-${item.id}`}
+                    type="url"
+                    value={photoInputs[item.id] ?? item.photoUrl ?? ""}
+                    onChange={(e) =>
+                      setPhotoInputs((prev) => ({
+                        ...prev,
+                        [item.id]: e.target.value,
+                      }))
+                    }
+                    placeholder="Paste an image URL"
+                  />
 
-        <label htmlFor="item-category">Category</label>
-        <input
-          id="item-category"
-          name="category"
-          value={values.category}
-          onChange={handleChange}
-          placeholder="e.g. Rice"
-        />
+                  <div className="vendor-menu-actions">
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() =>
+                        handleSavePhoto(
+                          item,
+                          photoInputs[item.id] ?? item.photoUrl ?? "",
+                        )
+                      }
+                    >
+                      Save photo
+                    </button>
 
-        <label htmlFor="item-price">Price (RM)</label>
-        <input
-          id="item-price"
-          name="price"
-          type="number"
-          min="0.01"
-          step="0.01"
-          value={values.price}
-          onChange={handleChange}
-          placeholder="e.g. 6.50"
-        />
+                    {(photoInputs[item.id] ?? item.photoUrl) && (
+                      <button
+                        type="button"
+                        className="btn btn-delete"
+                        onClick={() => handleSavePhoto(item, "")}
+                      >
+                        Remove photo
+                      </button>
+                    )}
+                  </div>
 
-        <label htmlFor="item-photo">Photo link (optional)</label>
-        <input
-          id="item-photo"
-          name="photoUrl"
-          type="url"
-          value={values.photoUrl}
-          onChange={handleChange}
-          placeholder="Paste an image URL"
-        />
+                  <label htmlFor={`keywords-${item.id}`}>Search keywords</label>
 
-        <button type="submit" className="btn">
-          Add item
-        </button>
-      </form>
+                  <input
+                    id={`keywords-${item.id}`}
+                    type="text"
+                    value={
+                      keywordInputs[item.id] ?? item.keywords?.join(", ") ?? ""
+                    }
+                    onChange={(e) =>
+                      setKeywordInputs((prev) => ({
+                        ...prev,
+                        [item.id]: e.target.value,
+                      }))
+                    }
+                    placeholder="e.g. chicken, spicy, lunch"
+                  />
 
-      <h3 className="vendor-menu-heading">Existing menu items</h3>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() =>
+                      handleSaveKeywords(
+                        item,
+                        keywordInputs[item.id] ??
+                          item.keywords?.join(", ") ??
+                          "",
+                      )
+                    }
+                  >
+                    Save keywords
+                  </button>
+                </details>
 
-      {items.length === 0 ? (
-        <p className="muted">No menu items yet.</p>
-      ) : (
-        <div className="vendor-menu-grid">
-          {items.map((item) => (
-            <article className="card vendor-menu-card" key={item.id}>
-              <h3>{item.name}</h3>
-              <p>{item.description}</p>
-              <p>Category: {item.category}</p>
-              <p>Price: RM {Number(item.price).toFixed(2)}</p>
-
-              <details className="menu-extra-controls">
-                <summary>Manage photo & keywords</summary>
-
-                <label htmlFor={`photo-${item.id}`}>Photo link</label>
-                <input
-                  id={`photo-${item.id}`}
-                  type="url"
-                  value={photoInputs[item.id] ?? item.photoUrl ?? ""}
-                  onChange={(e) =>
-                    setPhotoInputs((prev) => ({
-                      ...prev,
-                      [item.id]: e.target.value,
-                    }))
-                  }
-                  placeholder="Paste an image URL"
-                />
+                <p>
+                  Availability:{" "}
+                  <strong>
+                    {item.available ? "Available" : "Unavailable"}
+                  </strong>
+                </p>
 
                 <div className="vendor-menu-actions">
                   <button
                     type="button"
                     className="btn"
-                    onClick={() =>
-                      handleSavePhoto(
-                        item,
-                        photoInputs[item.id] ?? item.photoUrl ?? "",
-                      )
-                    }
+                    onClick={() => handleAvailability(item)}
                   >
-                    Save photo
+                    {item.available ? "Mark unavailable" : "Mark available"}
                   </button>
 
-                  {(photoInputs[item.id] ?? item.photoUrl) && (
-                    <button
-                      type="button"
-                      className="btn btn-delete"
-                      onClick={() => handleSavePhoto(item, "")}
-                    >
-                      Remove photo
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="btn btn-delete"
+                    onClick={() => handleDelete(item)}
+                  >
+                    Delete
+                  </button>
                 </div>
-                <label htmlFor={`keywords-${item.id}`}>Search keywords</label>
-                <input
-                  id={`keywords-${item.id}`}
-                  type="text"
-                  value={
-                    keywordInputs[item.id] ?? item.keywords?.join(", ") ?? ""
-                  }
-                  onChange={(e) =>
-                    setKeywordInputs((prev) => ({
-                      ...prev,
-                      [item.id]: e.target.value,
-                    }))
-                  }
-                  placeholder="e.g. chicken, spicy, lunch"
-                />
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
 
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() =>
-                    handleSaveKeywords(
-                      item,
-                      keywordInputs[item.id] ?? item.keywords?.join(", ") ?? "",
-                    )
-                  }
-                >
-                  Save keywords
-                </button>
-              </details>
+      <div className="vendor-add-menu">
+        <form className="card form vendor-add-form" onSubmit={handleAdd}>
+          <h2>Add a menu item</h2>
 
-              <p>
-                Availability:{" "}
-                <strong>{item.available ? "Available" : "Unavailable"}</strong>
-              </p>
+          <label htmlFor="item-name">Item name</label>
+          <input
+            id="item-name"
+            name="name"
+            value={values.name}
+            onChange={handleChange}
+            placeholder="e.g. Chicken Rice"
+          />
 
-              <div className="vendor-menu-actions">
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => handleAvailability(item)}
-                >
-                  {item.available ? "Mark unavailable" : "Mark available"}
-                </button>
+          <label htmlFor="item-description">Description</label>
+          <input
+            id="item-description"
+            name="description"
+            value={values.description}
+            onChange={handleChange}
+            placeholder="Describe your item"
+          />
 
-                <button
-                  type="button"
-                  className="btn btn-delete"
-                  onClick={() => handleDelete(item)}
-                >
-                  Delete
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+          <label htmlFor="item-category">Category</label>
+          <input
+            id="item-category"
+            name="category"
+            value={values.category}
+            onChange={handleChange}
+            placeholder="e.g. Rice"
+          />
+
+          <label htmlFor="item-price">Price (RM)</label>
+          <input
+            id="item-price"
+            name="price"
+            type="number"
+            min="0.01"
+            step="0.01"
+            value={values.price}
+            onChange={handleChange}
+            placeholder="e.g. 6.50"
+          />
+
+          <label htmlFor="item-photo">Photo link (optional)</label>
+          <input
+            id="item-photo"
+            name="photoUrl"
+            type="url"
+            value={values.photoUrl}
+            onChange={handleChange}
+            placeholder="Paste an image URL"
+          />
+
+          <button type="submit" className="btn">
+            Add item
+          </button>
+        </form>
+      </div>
     </section>
   );
 }

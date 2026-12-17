@@ -59,11 +59,11 @@ service cloud.firestore {
 
     match /vendors/{vendorId} {
       allow read: if resource.data.approved == true
-        || isVendorOwner(vendorId)
-        || isAdmin();
+  || (signedIn() && resource.data.ownerUid == request.auth.uid)
+  || isAdmin();
 
-      // Admin can seed demo vendors.
-      // Students can submit vendor applications.
+      // Admin can seed demo vendors
+      // Students can submit vendor applications
       allow create: if isAdmin()
         || (
           signedIn()

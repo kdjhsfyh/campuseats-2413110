@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { validateCheckout } from "../validation.js";
 
 const MAHALLAHS = [
   "Ali",
@@ -12,32 +13,6 @@ const MAHALLAHS = [
   "Siddiq",
 ];
 
-// check the form values and return an errors object
-// an empty object means the form is valid
-function validate(values) {
-  const errors = {};
-
-  if (values.name.trim().length < 3) {
-    errors.name = "Enter your name (at least 3 characters).";
-  }
-
-  // mahallah must be chosen.
-  if (!values.mahallah) {
-    errors.mahallah = "Please select your mahallah.";
-  }
-
-  // pickup time must be between 07:00 and 22:00.
-  if (
-    !values.pickupTime ||
-    values.pickupTime < "07:00" ||
-    values.pickupTime > "22:00"
-  ) {
-    errors.pickupTime = "Choose a pickup time between 07:00 and 22:00.";
-  }
-
-  return errors;
-}
-
 function CheckoutForm({ onPlaceOrder }) {
   const [values, setValues] = useState({
     name: "",
@@ -47,7 +22,6 @@ function CheckoutForm({ onPlaceOrder }) {
 
   const [errors, setErrors] = useState({});
 
-  // update the matching field whenever the user types or selects
   function handleChange(event) {
     const { name, value } = event.target;
 
@@ -60,10 +34,9 @@ function CheckoutForm({ onPlaceOrder }) {
   function handleSubmit(event) {
     event.preventDefault();
 
-    const found = validate(values);
+    const found = validateCheckout(values);
     setErrors(found);
 
-    // submit only if there are no validation errors
     if (Object.keys(found).length === 0) {
       onPlaceOrder(values);
     }
@@ -89,7 +62,7 @@ function CheckoutForm({ onPlaceOrder }) {
         value={values.mahallah}
         onChange={handleChange}
       >
-        <option value="">Select…</option>
+        <option value="">Select</option>
         {MAHALLAHS.map((m) => (
           <option key={m} value={m}>
             {m}
