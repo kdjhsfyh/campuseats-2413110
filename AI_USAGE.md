@@ -58,3 +58,10 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: help with performance optimisation using memo, usecallback and usememo, setting up vitest and react testing library, writing tests, deploying campuseats to firebase hosting and fixing issues after deployment
 - What I kept, changed or rejected, and why: i followed the guidance to implement tests for checkout validation, menu items and protected routes, and deploy my application to firebase hosting. i also added a closed shop restriction to prevent customers from adding menu items when a vendor's shop is closed
 - One thing the AI got wrong and how I fixed it: the first suggested firestore vendor ownership check did not fix the permission error on my vendor dashboard. i checked the rule again and changed it to compare the vendor document's ownerUid directly with request.auth.uid. after deploying the updated rules, the dashboard worked correctly
+
+## Week 9
+
+- Tool(s): chatgpt
+- What I asked for: asked for simple explanations of how the app shell, manifest and service worker work, and examples of how to read url query parameters for the search focus feature
+- What I kept, changed or rejected, and why: used the examples to learn and used them into my own code, keeping my own vendor id in the manifest and my own version name in sw.js
+- One thing the AI got wrong and how I fixed it: an example used a fixed short timeout to focus the input, which can miss if data loads slowly. i learned why and changed it to retry until the input exist
