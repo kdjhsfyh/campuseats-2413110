@@ -97,7 +97,11 @@ function VendorPage() {
         onSelectSearch={handleSelectSearch}
       />
 
-      <Menu items={filteredMenu} isOpen={vendor.isOpen === true} />
+      <Menu
+        items={filteredMenu}
+        isOpen={vendor.isOpen === true}
+        searchTerm={searchTerm}
+      />
     </>
   );
 }
