@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useParams, useSearchParams } from "react-router";
 import Menu from "../components/Menu.jsx";
 import SearchBar from "../components/SearchBar.jsx";
@@ -17,6 +17,22 @@ function VendorPage() {
   const { history, addSearch } = useSearchHistory(user?.uid);
 
   const searchTerm = searchParams.get("q") || "";
+  const focusParam = searchParams.get("focus");
+  const searchRef = useRef(null);
+
+  useEffect(() => {
+    if (focusParam !== "search") return;
+    let tries = 0;
+    const id = setInterval(() => {
+      if (searchRef.current) {
+        searchRef.current.focus();
+        clearInterval(id);
+      } else if (++tries >= 50) {
+        clearInterval(id);
+      }
+    }, 100);
+    return () => clearInterval(id);
+  }, [focusParam]);
 
   const filteredMenu = useMemo(() => {
     if (!vendor) return [];
@@ -73,6 +89,7 @@ function VendorPage() {
       <h2 className="section-title">Menu: {vendor.name}</h2>
 
       <SearchBar
+        inputRef={searchRef}
         searchTerm={searchTerm}
         onSearchChange={handleSearchChange}
         onSearchSubmit={handleSearchSubmit}

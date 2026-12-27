@@ -4,6 +4,7 @@ function SearchBar({
   onSearchSubmit,
   recentSearches = [],
   onSelectSearch,
+  inputRef,
 }) {
   return (
     <>
@@ -11,6 +12,7 @@ function SearchBar({
         <span className="search-icon">Search:</span>
 
         <input
+          ref={inputRef}
           type="text"
           className="search-input"
           placeholder="What are you craving today?"
