@@ -65,3 +65,10 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: asked for simple explanations of how the app shell, manifest and service worker work, and examples of how to read url query parameters for the search focus feature
 - What I kept, changed or rejected, and why: used the examples to learn and used them into my own code, keeping my own vendor id in the manifest and my own version name in sw.js
 - One thing the AI got wrong and how I fixed it: an example used a fixed short timeout to focus the input, which can miss if data loads slowly. i learned why and changed it to retry until the input exist
+
+## Week 10
+
+- Tool(s): chatgpt
+- What I asked for: explanations of how workbox works how to set up offline access and update notifications
+- What I kept, changed or rejected, and why: used the examples to understand how to workbox, cache menu images and show an update message. i adjusted the code to match my project and followed the lab requirements
+- One thing the AI got wrong and how I fixed it: suggested using automatic updates, but the lab required users to choose when to update. i changed the setting to prompt so users can click reload before switching to the new version
