@@ -7,10 +7,12 @@ import { useVendorDetails } from "../hooks/useVendorDetails.js";
 import { useAuth } from "../hooks/useAuth.js";
 import { useSearchHistory } from "../hooks/useSearchHistory.js";
 import { searchMenuItems } from "../features.js";
+import { useOnlineStatus } from "../hooks/useOnlineStatus.js";
 
 function VendorPage() {
   const { id } = useParams();
   const { vendor, menu, loading, error } = useVendorDetails(id);
+  const online = useOnlineStatus();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
@@ -96,6 +98,8 @@ function VendorPage() {
         recentSearches={history}
         onSelectSearch={handleSelectSearch}
       />
+
+      {!online && <p className="cache-note">Searching saved menu</p>}
 
       <Menu
         items={filteredMenu}
