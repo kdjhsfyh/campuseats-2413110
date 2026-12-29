@@ -23,3 +23,11 @@ If you are developing a production application, we recommend using TypeScript wi
 
 Vendor 2 : Bulan Brew (2418002)
 Vendor 3 : Crave Corner (2419572)
+
+## Offline checklist
+
+- [/] Visit home and one vendor online, go offline, reload : menus show
+- [/] Place an order offline : the cart empties and "Waiting to send" shows
+- [/] Reconnect : the label disappears and the order is in the Firestore console
+- [/] Offline, Log in and Register are disabled with a message
+- [/] Vendor adds a menu item offline : it syncs when back online

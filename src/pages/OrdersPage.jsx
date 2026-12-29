@@ -4,7 +4,7 @@ import OrderActions from "../components/OrderActions.jsx";
 const statuses = ["Received", "Preparing", "Ready", "Collected"];
 
 function OrdersPage() {
-  const { orders, loading, error } = useMyOrders();
+  const { orders, loading, error, fromCache } = useMyOrders();
 
   if (loading) return <p>Loading your orders...</p>;
   if (error)
@@ -14,6 +14,9 @@ function OrdersPage() {
   return (
     <div className="orders-page">
       <h2 className="section-title">my order</h2>
+      {fromCache && (
+        <p className="cache-note">Saved copy from your last connection.</p>
+      )}
 
       {orders.map((order) => {
         const currentStatus = statuses.indexOf(order.status);
@@ -22,22 +25,14 @@ function OrdersPage() {
         return (
           <div className="card order-card" key={order.id}>
             <h3 className="order-vendor">
-              {order.vendorName} · pickup {order.pickupTime}
+              {order.mahallah} · pickup {order.pickupTime}
             </h3>
 
-            <p className="order-date">
-              order placed{" "}
-              {date
-                ? date.toLocaleDateString() +
-                  " · " +
-                  date.toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })
-                : "processing..."}
-            </p>
-
-            <h3 className="order-total">RM {order.total.toFixed(2)}</h3>
+            {order.pending === true && (
+              <p className="pending-note">
+                Waiting to send: it will go automatically when you are online.
+              </p>
+            )}
 
             <div className="order-statuses">
               {statuses.map((status, index) => (
@@ -60,6 +55,20 @@ function OrdersPage() {
                 </li>
               ))}
             </ul>
+
+            <p className="order-date">
+              order placed{" "}
+              {date
+                ? date.toLocaleDateString() +
+                  " · " +
+                  date.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })
+                : "processing..."}
+            </p>
+
+            <h3 className="order-total">RM {order.total.toFixed(2)}</h3>
 
             <OrderActions order={order} />
           </div>

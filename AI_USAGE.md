@@ -72,3 +72,10 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: explanations of how workbox works how to set up offline access and update notifications
 - What I kept, changed or rejected, and why: used the examples to understand how to workbox, cache menu images and show an update message. i adjusted the code to match my project and followed the lab requirements
 - One thing the AI got wrong and how I fixed it: suggested using automatic updates, but the lab required users to choose when to update. i changed the setting to prompt so users can click reload before switching to the new version
+
+## Week 11
+
+- Tool(s): chatgpt
+- What I asked for: help me understand and debug offline order submission especially why the pending status and waiting to send message were not appearing on the orders page
+- What I kept, changed or rejected, and why: checked my functions and adjust the order submission so that users can easily place orders offline order
+- One thing the AI got wrong and how I fixed it: gave me the wrong condition to show the pending message so i checked and changed it

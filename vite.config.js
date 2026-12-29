@@ -55,7 +55,6 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/__/],
         runtimeCaching: [
           {
-            // Cache menu photos the first time they are loaded
             urlPattern: ({ request }) => request.destination === "image",
 
             handler: "CacheFirst",

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-// Reusable hook for Firestore subscriptions.
 export function useSubscription(subscribe, deps, initial = null) {
   const [data, setData] = useState(initial);
   const [loading, setLoading] = useState(true);

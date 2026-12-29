@@ -2,10 +2,12 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "../hooks/useAuth.js";
 import { getAuthErrorMessage } from "../authErrors.js";
+import { useOnlineStatus } from "../hooks/useOnlineStatus.js";
 
 function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const online = useOnlineStatus();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -63,8 +65,13 @@ function RegisterPage() {
         />
 
         {error && <p className="field-error">{error}</p>}
+        {!online && (
+          <p className="field-error">
+            You need an internet connection to register.
+          </p>
+        )}
 
-        <button className="btn" type="submit" disabled={submitting}>
+        <button className="btn" type="submit" disabled={submitting || !online}>
           {submitting ? "Creating account..." : "Register"}
         </button>
       </form>

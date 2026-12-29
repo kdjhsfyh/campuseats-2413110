@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useOnlineStatus } from "../hooks/useOnlineStatus.js";
 import { useSubscription } from "../hooks/useSubscription.js";
 import {
   subscribeToMenu,
@@ -26,6 +27,8 @@ function MenuManager({ vendorId }) {
   });
 
   const [message, setMessage] = useState("");
+  const [note, setNote] = useState("");
+  const online = useOnlineStatus();
   const [photoInputs, setPhotoInputs] = useState({});
   const [keywordInputs, setKeywordInputs] = useState({});
 
@@ -52,14 +55,21 @@ function MenuManager({ vendorId }) {
       return;
     }
 
-    try {
-      await addMenuItem(vendorId, {
-        name: values.name.trim(),
-        description: values.description.trim(),
-        category: values.category.trim(),
-        price: Number(values.price),
-        photoUrl: values.photoUrl.trim(),
-      });
+    setNote("");
+
+    const item = {
+      name: values.name.trim(),
+      description: values.description.trim(),
+      category: values.category.trim(),
+      price: Number(values.price),
+      photoUrl: values.photoUrl.trim(),
+    };
+
+    // Save locally when offline. Firestore will sync when reconnected.
+    if (!online) {
+      addMenuItem(vendorId, item).catch((err) =>
+        console.error("Could not save menu item:", err),
+      );
 
       setValues({
         name: "",
@@ -69,7 +79,22 @@ function MenuManager({ vendorId }) {
         photoUrl: "",
       });
 
-      setMessage("Menu item added successfully.");
+      setNote("Saved on this device. It will sync when you are back online.");
+      return;
+    }
+
+    try {
+      await addMenuItem(vendorId, item);
+
+      setValues({
+        name: "",
+        description: "",
+        category: "",
+        price: "",
+        photoUrl: "",
+      });
+
+      setMessage("Menu item added successfully");
     } catch (err) {
       setMessage(`Could not add item: ${err.message}`);
     }
@@ -311,6 +336,11 @@ function MenuManager({ vendorId }) {
             placeholder="Paste an image URL"
           />
 
+          {note && (
+            <p className="pending-note" role="status">
+              {note}
+            </p>
+          )}
           <button type="submit" className="btn">
             Add item
           </button>

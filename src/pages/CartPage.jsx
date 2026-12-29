@@ -5,22 +5,38 @@ import { useAuth } from "../hooks/useAuth.js";
 import { placeOrders } from "../services/orders.js";
 import CartItem from "../components/CartItem.jsx";
 import CheckoutForm from "../components/CheckoutForm.jsx";
+import { useOnlineStatus } from "../hooks/useOnlineStatus.js";
+import { validateVendors } from "../services/orders.js";
 
 function CartPage() {
   const { cart, total, clearCart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const online = useOnlineStatus();
   const [error, setError] = useState("");
 
   async function handlePlaceOrder(details) {
     setError("");
 
+    if (!online) {
+      placeOrders(user, cart, details).catch((err) =>
+        console.error("Offline order submission failed:", err),
+      );
+
+      clearCart();
+      navigate("/orders");
+      return;
+    }
+
     try {
+      await validateVendors(cart);
       await placeOrders(user, cart, details);
+
       clearCart();
       navigate("/orders");
     } catch (err) {
-      setError(err.message);
+      console.error("Order submission failed:", err);
+      setError(err.message || "Failed to place order. Please try again.");
     }
   }
 

@@ -2,10 +2,12 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "../hooks/useAuth.js";
 import { getAuthErrorMessage } from "../authErrors.js";
+import { useOnlineStatus } from "../hooks/useOnlineStatus.js";
 
 function LoginPage() {
   const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const online = useOnlineStatus();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -66,8 +68,13 @@ function LoginPage() {
         />
 
         {error && <p className="field-error">{error}</p>}
+        {!online && (
+          <p className="field-error">
+            You need an internet connection to log in.
+          </p>
+        )}
 
-        <button className="btn" type="submit" disabled={submitting}>
+        <button className="btn" type="submit" disabled={submitting || !online}>
           {submitting ? "Logging in..." : "Login"}
         </button>
       </form>
@@ -76,7 +83,7 @@ function LoginPage() {
         className="btn btn-outline"
         type="button"
         onClick={handleGoogleLogin}
-        disabled={submitting}
+        disabled={submitting || !online}
       >
         Continue with Google
       </button>

@@ -19,7 +19,7 @@ function Menu({ items, isOpen = true, searchTerm = "" }) {
       );
     }
 
-    return <p>No items on this menu yet.</p>;
+    return <p>No items on this menu yet</p>;
   }
 
   return (
